@@ -1,0 +1,17 @@
+# Existing dependencies
+fastapi==0.115.0
+uvicorn==0.32.0
+pymongo==4.10.1
+neo4j==5.25.0
+influxdb-client==1.47.0
+python-multipart==0.0.18
+python-dotenv==1.0.1
+
+# New dependencies for authentication
+redis==5.2.0
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+pydantic==2.10.0
+
+# Additional dependency for medical_llm
+requests==2.31.0

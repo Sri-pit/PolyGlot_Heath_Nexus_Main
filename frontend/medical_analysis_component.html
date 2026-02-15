@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Analysis Component</title>
+    <style>
+        .medical-analysis-container {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            border: 2px solid #e17055;
+        }
+        
+        .safety-banner {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+        
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .analysis-icon {
+            width: 40px;
+            height: 40px;
+            background: #2d3436;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .analysis-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d3436;
+            margin: 0;
+        }
+        
+        .analysis-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #636e72;
+        }
+        
+        .spinner {
+            border: 4px solid #ddd;
+            border-top: 4px solid #00b894;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .analysis-content {
+            background: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .analysis-section {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-icon {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        .summary-text {
+            line-height: 1.6;
+            color: #636e72;
+            margin-bottom: 15px;
+        }
+        
+        .conditions-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .conditions-list li {
+            background: #00b894;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 4px 8px 4px 0;
+            font-size: 14px;
+        }
+        
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendations-list li {
+            background: #74b9ff;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .recommendations-list li:before {
+            content: "💡";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .urgency-indicator {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .urgency-low { background: #00b894; color: white; }
+        .urgency-moderate { background: #fdcb6e; color: #2d3436; }
+        .urgency-high { background: #e74c3c; color: white; }
+        
+        .error-message {
+            background: #ffebee;
+            border: 1px solid #e57373;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .generate-btn {
+            background: #00b894;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .generate-btn:hover {
+            background: #00a085;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .generate-btn:disabled {
+            background: #636e72;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .disclaimer-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Add this HTML component to your patient details page -->
+<div class="medical-analysis-container" id="medicalAnalysisContainer">
+    <!-- Safety Warning Banner -->
+    <div class="safety-banner">
+        🚨 EDUCATIONAL ONLY - NOT FOR MEDICAL USE 🚨
+    </div>
+    
+    <!-- Analysis Header -->
+    <div class="analysis-header">
+        <div class="analysis-icon">🧠</div>
+        <h3 class="analysis-title">AI Medical Analysis Summary</h3>
+    </div>
+    
+    <!-- Generate Analysis Button -->
+    <button class="generate-btn" onclick="generateMedicalAnalysis()">
+        Generate Medical Analysis
+    </button>
+    
+    <!-- Analysis Content (initially hidden) -->
+    <div id="analysisContent" style="display: none;">
+        <!-- Loading State -->
+        <div id="loadingState" class="analysis-loading">
+            <div class="spinner"></div>
+            <span>Analyzing patient data with DeepSeek AI...</span>
+        </div>
+        
+        <!-- Analysis Results -->
+        <div id="analysisResults" style="display: none;"></div>
+    </div>
+    
+    <!-- Disclaimer -->
+    <div class="disclaimer-box">
+        <strong>⚠️ Important Disclaimer:</strong> This AI analysis is for educational and demonstration purposes only. 
+        It should never be used for actual medical diagnosis, treatment decisions, or patient care. 
+        All medical decisions must be made by qualified healthcare professionals. 
+        Always consult with your doctor for medical advice.
+    </div>
+</div>
+
+<script>
+// Global variable to store current patient ID
+let currentPatientId = null;
+
+// Function to set patient ID (call this when loading patient data)
+function setCurrentPatientId(patientId) {
+    currentPatientId = patientId;
+}
+
+async function generateMedicalAnalysis() {
+    if (!currentPatientId) {
+        alert('No patient ID available. Please refresh the page and try again.');
+        return;
+    }
+    
+    const analysisContent = document.getElementById('analysisContent');
+    const loadingState = document.getElementById('loadingState');
+    const analysisResults = document.getElementById('analysisResults');
+    const generateBtn = document.querySelector('.generate-btn');
+    
+    // Show loading state
+    analysisContent.style.display = 'block';
+    loadingState.style.display = 'flex';
+    analysisResults.style.display = 'none';
+    generateBtn.disabled = true;
+    generateBtn.textContent = 'Analyzing...';
+    
+    try {
+        // Make API call to get medical analysis
+        const response = await fetch(`/patients/${currentPatientId}/medical-analysis`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // Hide loading, show results
+        loadingState.style.display = 'none';
+        analysisResults.style.display = 'block';
+        
+        if (data.success && data.analysis) {
+            displayAnalysisResults(data.analysis);
+        } else {
+            displayError(data.error || 'Unable to generate analysis');
+        }
+        
+    } catch (error) {
+        console.error('Error generating medical analysis:', error);
+        loadingState.style.display = 'none';
+        analysisResults.style.display = 'block';
+        displayError('Failed to connect to analysis service. Please try again.');
+    } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Regenerate Analysis';
+    }
+}
+
+function displayAnalysisResults(analysis) {
+    const analysisResults = document.getElementById('analysisResults');
+    
+    const urgencyClass = `urgency-${(analysis.urgency_level || 'moderate').toLowerCase()}`;
+    
+    analysisResults.innerHTML = `
+        <div class="analysis-content">
+            <!-- Medical Summary -->
+            <div class="analysis-section">
+                <div class="section-title">
+                    <span class="section-icon">📋</span>
+                    Medical Summary
+                    <span class="urgency-indicator ${urgencyClass}">
+                        ${analysis.urgency_level || 'Moderate'} Priority
+                    </span>
+                </div>
+                <div class="summary-text">${analysis.medical_summary || 'No summary available'}</div>
+            </div>
+            
+            <!-- Key Conditions -->
+            ${analysis.key_conditions && analysis.key_conditions.length > 0 ? `
+            <div class="analysis-section">
+                <div class="section-title">
+                    <span class="section-icon">🏥</span>
+                    Key Medical Conditions
+                </div>
+                <ul class="conditions-list">
+                    ${analysis.key_conditions.map(condition => `<li>${condition}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+            
+            <!-- Wellness Recommendations -->
+            ${analysis.wellness_recommendations && analysis.wellness_recommendations.length > 0 ? `
+            <div class="analysis-section">
+                <div class="section-title">
+                    <span class="section-icon">💪</span>
+                    General Wellness Recommendations
+                </div>
+                <ul class="recommendations-list">
+                    ${analysis.wellness_recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+            
+            <!-- Areas for Medical Consultation -->
+            ${analysis.areas_for_medical_consultation && analysis.areas_for_medical_consultation.length > 0 ? `
+            <div class="analysis-section">
+                <div class="section-title">
+                    <span class="section-icon">👨‍⚕️</span>
+                    Discuss with Your Healthcare Provider
+                </div>
+                <ul class="recommendations-list">
+                    ${analysis.areas_for_medical_consultation.map(area => `<li>${area}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+            
+            <!-- Risk Factors -->
+            ${analysis.risk_factors && analysis.risk_factors.length > 0 ? `
+            <div class="analysis-section">
+                <div class="section-title">
+                    <span class="section-icon">⚠️</span>
+                    Areas Requiring Attention
+                </div>
+                <ul class="recommendations-list">
+                    ${analysis.risk_factors.map(risk => `<li>${risk}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- AI Disclaimer -->
+        <div class="disclaimer-box">
+            <strong>🤖 AI Analysis Disclaimer:</strong> ${analysis.disclaimer || 'This analysis is generated by AI for educational purposes only and should not be used for medical decisions.'}
+        </div>
+    `;
+}
+
+function displayError(errorMessage) {
+    const analysisResults = document.getElementById('analysisResults');
+    analysisResults.innerHTML = `
+        <div class="error-message">
+            <h4>Unable to Generate Analysis</h4>
+            <p>${errorMessage}</p>
+            <p><strong>Please consult your healthcare provider for medical guidance.</strong></p>
+        </div>
+    `;
+}
+
+// Auto-detect patient ID from URL (if available)
+document.addEventListener('DOMContentLoaded', function() {
+    // Try to extract patient ID from URL or page context
+    const urlPath = window.location.pathname;
+    const patientIdMatch = urlPath.match(/patients\/([^\/]+)/);
+    if (patientIdMatch) {
+        setCurrentPatientId(patientIdMatch[1]);
+    }
+    
+    // Alternatively, look for patient ID in page data
+    const patientIdElement = document.querySelector('[data-patient-id]');
+    if (patientIdElement) {
+        setCurrentPatientId(patientIdElement.getAttribute('data-patient-id'));
+    }
+});
+</script>
+
+</body>
+</html>

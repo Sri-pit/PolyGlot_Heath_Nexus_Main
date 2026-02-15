@@ -1,0 +1,4 @@
+synthea/*.jar
+venv/
+__pycache__/
+*.db

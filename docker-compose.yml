@@ -1,0 +1,60 @@
+version: '3.8'
+services:
+  mongodb:
+    image: mongo
+    container_name: health-tracker-mongodb
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_DATABASE: health_tracker
+    volumes:
+      - mongodb_data:/data/db
+
+  neo4j:
+    image: neo4j
+    container_name: health-tracker-neo4j
+    ports:
+      - "7475:7474"  # HTTP
+      - "7688:7687"  # Bolt
+    environment:
+      NEO4J_AUTH: neo4j/healthpassword123
+      NEO4J_dbms_default__listen__address: 0.0.0.0
+      NEO4J_dbms_connector_https_advertised__address: localhost:7475
+      NEO4J_dbms_connector_http_advertised__address: localhost:7475
+      NEO4J_dbms_connector_bolt_advertised__address: localhost:7688
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: health-tracker-influxdb
+    ports:
+      - "8087:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: healthuser
+      DOCKER_INFLUXDB_INIT_PASSWORD: healthpassword123
+      DOCKER_INFLUXDB_INIT_ORG: healthorg
+      DOCKER_INFLUXDB_INIT_BUCKET: vitals
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: health-super-secret-token-12345
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+
+  redis:
+    image: redis:7-alpine
+    container_name: health-tracker-redis
+    ports:
+      - "6380:6379"
+    environment:
+      REDIS_PASSWORD: healthredispass123
+    command: redis-server --requirepass healthredispass123
+    volumes:
+      - redis_data:/data
+
+volumes:
+  mongodb_data:
+  neo4j_data:
+  neo4j_logs:
+  influxdb_data:
+  redis_data:
