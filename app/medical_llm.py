@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 class MedicalAnalysisLLM:
     def __init__(self):
         # OpenRouter API configuration
-        self.api_key = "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"
+        self.api_key = ""
         self.api_url = "https://openrouter.ai/api/v1/chat/completions"
         # You can choose from various models available on OpenRouter
         # Popular options: "deepseek/deepseek-chat", "anthropic/claude-3-sonnet", "openai/gpt-4-turbo"
